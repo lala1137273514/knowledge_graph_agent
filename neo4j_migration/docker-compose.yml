@@ -1,0 +1,35 @@
+# Neo4j Docker Compose 配置
+# 使用方法: docker-compose up -d
+
+services:
+  neo4j:
+    image: neo4j:5.15.0 # 使用稳定版本
+    container_name: business_neo4j
+    ports:
+      - "7474:7474" # Web 管理界面 (浏览器访问)
+      - "7687:7687" # Bolt 协议 (程序连接)
+    environment:
+      # 认证配置 - 用户名固定为 neo4j，密码设为 password123
+      NEO4J_AUTH: neo4j/password123
+      # 内存配置 (根据机器配置调整)
+      NEO4J_dbms_memory_heap_initial__size: 512m
+      NEO4J_dbms_memory_heap_max__size: 1G
+      NEO4J_dbms_memory_pagecache_size: 512m
+      # 允许 APOC 插件 (高级操作支持)
+      NEO4J_PLUGINS: '["apoc"]'
+    volumes:
+      # 数据持久化 - 容器重启后数据不丢失
+      - ./neo4j_data/data:/data
+      - ./neo4j_data/logs:/logs
+      - ./neo4j_data/import:/var/lib/neo4j/import # CSV 导入目录
+    restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "curl", "-f", "http://localhost:7474" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+# 网络配置
+networks:
+  default:
+    name: knowledge_graph_network
